@@ -1,0 +1,40 @@
+version: 2
+
+project_name: dzero
+
+builds:
+  - id: dzero
+    main: ./cmd/dzero
+    binary: dzero
+    goos:
+      - linux
+      - darwin
+      - freebsd
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s
+      - -w
+      - -X github.com/hrodrig/dzero/internal/cli.Version=v{{ .Version }}
+      - -X github.com/hrodrig/dzero/internal/cli.Commit={{ .ShortCommit }}
+      - -X github.com/hrodrig/dzero/internal/cli.BuildDate={{ .Date }}
+      - -X github.com/hrodrig/dzero/internal/cli.Branch={{ .Branch }}
+
+archives:
+  - format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Tag }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - src: LICENSE
+      - src: configs/dzero.sample.yml
+        dst: share/examples/dzero/dzero.sample.yml
+      - src: configs/dzero.compose-tiers.yml
+        dst: share/examples/dzero/dzero.compose-tiers.yml
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc

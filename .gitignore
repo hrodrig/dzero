@@ -1,0 +1,36 @@
+# Deny-all by default (whitelist only what ships in this repo)
+*
+.*
+
+# Repository metadata & root config
+!.gitignore
+!.goreleaser.yaml
+!.github/
+!.github/**
+
+!GNUmakefile
+!Makefile
+!README.md
+!VERSION
+!LICENSE
+!CHANGELOG.md
+!CONTRIBUTING.md
+!SECURITY.md
+!go.mod
+!go.sum
+!configs/
+!configs/**
+
+!cmd/
+!cmd/**
+
+!internal/
+!internal/**
+
+!docs/
+!docs/**
+
+!bin/
+!bin/.keep
+
+.DS_Store

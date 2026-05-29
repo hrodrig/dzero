@@ -1,0 +1,73 @@
+schema_version: "1.0"
+
+# Compose stack profile: stop a heavy tier while keeping infra/stores/core running.
+# Set command.program to your stack CLI (must support: <program> down|up <service>).
+# Optional compose.* steps are planned in v1; live compose execution is not implemented yet.
+# Credentials: env vars or mounted secrets; never commit secrets. Viper prefix: DZERO_
+
+lab:
+  name: compose-tiers
+  environment: local
+  description: "Tiered Docker Compose stack — stop backend tier to free RAM"
+
+client:
+  id: ""
+
+command:
+  program: ""  # e.g. /usr/local/bin/my-stack-cli (required for live mode)
+
+tiers:
+  infra:
+    services:
+      - traefik
+      - portainer-agent
+  stores:
+    services:
+      - postgres
+      - redis
+      - rabbitmq
+  core:
+    services:
+      - keycloak
+      - minio
+  backend:
+    services:
+      - api-gateway
+      - worker
+      - scheduler
+      - notifier
+
+hooks:
+  pre-down: ""
+  post-down: ""
+  pre-up: ""
+  post-up: ""
+  on-error: ""
+
+notify:
+  slack:
+    enabled: false
+    webhook_url: ""
+  discord:
+    enabled: false
+    webhook_url: ""
+
+pipelines:
+  down:
+    - tier.backend
+
+  up:
+    - tier.infra
+    - tier.stores
+    - tier.core
+    - tier.backend
+
+retry:
+  attempts: 1
+  delay: 5s
+
+run:
+  mode: dry-run
+  timeout: 30m
+  worker_concurrency: 1
+  operation_timeout: 120s

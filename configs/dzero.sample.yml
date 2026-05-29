@@ -1,0 +1,58 @@
+schema_version: "1.0"
+
+lab:
+  name: example-lab
+  environment: dev
+  description: Reference Docker Compose profile for dzero v1
+
+client:
+  id: ""
+
+command:
+  program: /usr/local/bin/my-stack-cli
+
+tiers:
+  infra:
+    services:
+      - traefik
+  app:
+    services:
+      - api
+      - worker
+
+hooks:
+  pre-down: ./hooks/pre-down.sh
+  post-down: ./hooks/post-down.sh
+  pre-up: ./hooks/pre-up.sh
+  post-up: ./hooks/post-up.sh
+  on-error: ./hooks/on-error.sh
+
+notify:
+  slack:
+    enabled: false
+    webhook_url: ""
+  discord:
+    enabled: false
+    webhook_url: ""
+
+pipelines:
+  down:
+    - tier.app
+    - service.orphan-svc
+    - custom: ./hooks/example-custom.sh
+
+  up:
+    - tier.infra
+    - tier.app:
+        pre: ./hooks/before-app-tier.sh
+    - custom: ./hooks/example-up.sh
+
+retry:
+  attempts: 3
+  delay: 8s
+
+run:
+  mode: dry-run
+  timeout: 25m
+  worker_concurrency: 8
+  operation_timeout: 45s
